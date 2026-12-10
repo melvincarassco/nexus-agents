@@ -1,0 +1,27 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    ports:
+      - "8090:8090"
+    environment:
+      NEXUS_ENV: prod
+      NEXUS_DB_PATH: /data/nexus_checkpoints.db
+      NEXUS_LLM_BASE_URL: http://host.docker.internal:11434
+    volumes:
+      - nexus_data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
+
+volumes:
+  nexus_data:
